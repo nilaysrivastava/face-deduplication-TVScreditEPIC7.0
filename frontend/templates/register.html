@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Registration - TVS Credit</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header>
+      <img
+        src="https://www.tvscredit.com/static/tvs-credit-logo-1-04a1125a74a17c2f21b8a436551b4c2a.svg"
+        alt="TVS Credit Logo"
+        width="150"
+      />
+      <a href="/" class="btn btn-secondary">Restart</a>
+    </header>
+
+    <main class="main-content">
+      <div class="progress-bar">
+        <div class="step active">
+          <span class="step-label">Registration</span>
+        </div>
+        <div class="step">
+          <span class="step-label">Face Verification</span>
+        </div>
+        <div class="step"><span class="step-label">Complete</span></div>
+      </div>
+
+      <div class="steps-container">
+        <h2 style="text-align: center">Secure Registration</h2>
+        <p
+          style="
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: -15px;
+            margin-bottom: 30px;
+          "
+        >
+          Step 1 of 3 - Personal
+        </p>
+
+        <form id="registerForm" class="form-section">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fullName">Full name</label>
+              <input type="text" id="fullName" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input type="email" id="email" required />
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" required />
+            </div>
+            <div class="form-group">
+              <label for="dob">Date of birth</label>
+              <input type="date" id="dob" required />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="btn btn-secondary" disabled>
+              Previous
+            </button>
+            <button type="submit" class="btn btn-primary">Next</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const fullName = document.getElementById("fullName").value.trim();
+          if (!fullName) {
+            alert("Please enter your full name.");
+            return;
+          }
+          localStorage.setItem("customerName", fullName);
+          window.location.href = "/verify";
+        });
+    </script>
+  </body>
+</html>

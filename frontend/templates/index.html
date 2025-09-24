@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TVS Credit Secure Loan Application</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header>
+      <img
+        src="../static/images/tvs-logo.png"
+        alt="TVS Credit Logo"
+        width="150"
+      />
+      <a href="/register" class="btn btn-primary">Get Started</a>
+    </header>
+
+    <main class="main-content">
+      <div
+        style="
+          background: white;
+          padding: 50px;
+          border-radius: 16px;
+          display: flex;
+          align-items: center;
+          gap: 40px;
+        "
+      >
+        <div style="flex: 1">
+          <p style="font-weight: 600; color: var(--tvs-red)">
+            Enterprise-grade security
+          </p>
+          <h1 style="font-size: 2.8rem; margin: 10px 0">
+            Secure Loan Application
+          </h1>
+          <p
+            style="
+              font-size: 1.1rem;
+              color: var(--text-secondary);
+              line-height: 1.6;
+            "
+          >
+            Verify your identity with face recognition to protect against fraud
+            and ensure a trusted lending experience. Fast, private, and
+            compliant.
+          </p>
+          <div style="margin-top: 30px">
+            <a
+              href="/register"
+              class="btn btn-primary"
+              style="padding: 15px 40px"
+              >Start Now</a
+            >
+          </div>
+        </div>
+        <div style="flex: 1">
+          <img
+            src="../static/images/home-img.png"
+            alt="Happy customer"
+            style="width: 100%; border-radius: 12px"
+          />
+          <!-- Note: Replace with a suitable stock image for your demo -->
+        </div>
+      </div>
+
+      <!-- Welcome banner will be injected here by JavaScript -->
+      <div id="welcome-banner" style="margin-top: 30px"></div>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get("status");
+        const message = urlParams.get("message");
+        const banner = document.getElementById("welcome-banner");
+
+        if (message) {
+          banner.className = `status-${status}`;
+          banner.textContent = message;
+          window.history.replaceState({}, document.title, "/");
+        }
+      });
+    </script>
+  </body>
+</html>

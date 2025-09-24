@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Face Verification - TVS Credit</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header>
+      <img
+        src="https://www.tvscredit.com/static/tvs-credit-logo-1-04a1125a74a17c2f21b8a436551b4c2a.svg"
+        alt="TVS Credit Logo"
+        width="150"
+      />
+      <a href="/" class="btn btn-secondary">Restart</a>
+    </header>
+
+    <main class="main-content">
+      <div class="progress-bar">
+        <div class="step active">
+          <span class="step-label">Registration</span>
+        </div>
+        <div class="step active">
+          <span class="step-label">Face Verification</span>
+        </div>
+        <div class="step"><span class="step-label">Complete</span></div>
+      </div>
+
+      <div class="steps-container verification-container">
+        <h2 id="welcomeMessage"></h2>
+        <p>
+          Align your face within the frame and follow the on-screen
+          instructions.
+        </p>
+
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="canvas" style="display: none"></canvas>
+
+        <div id="result" style="margin-top: 15px">
+          Center your face and blink naturally when you're ready to capture.
+        </div>
+
+        <div class="button-group">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            onclick="window.location.href='/register'"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            onclick="verifyAndRegister()"
+          >
+            Capture Face
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // --- FIX: Wrap all JavaScript in a DOMContentLoaded listener ---
+      document.addEventListener("DOMContentLoaded", function () {
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const resultDiv = document.getElementById("result");
+        const welcomeMessage = document.getElementById("welcomeMessage");
+
+        // --- All your previous functions are now safely inside this listener ---
+
+        function redirectHome(status, message) {
+          const params = new URLSearchParams();
+          params.append("status", status);
+          params.append("message", message);
+          window.location.href = `/?${params.toString()}`;
+        }
+
+        async function setupCamera() {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+            });
+            video.srcObject = stream;
+            video.onloadedmetadata = () => {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+            };
+          } catch (err) {
+            resultDiv.className = "status-error";
+            resultDiv.textContent =
+              "Camera access is required. Please check your browser permissions and refresh the page.";
+          }
+        }
+
+        function captureImage() {
+          const context = canvas.getContext("2d");
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg");
+        }
+
+        // Make this function available globally so the button can call it
+        window.verifyAndRegister = async function () {
+          const name = localStorage.getItem("customerName");
+          if (!name) {
+            alert(
+              "No customer name found. Please start from the registration page."
+            );
+            window.location.href = "/register";
+            return;
+          }
+
+          resultDiv.className = "status-processing";
+          resultDiv.textContent =
+            "Verifying identity... Please hold still and blink clearly.";
+
+          const response = await fetch(
+            "http://127.0.0.1:5000/api/check_and_add_face",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, image: captureImage() }),
+            }
+          );
+          const data = await response.json();
+
+          resultDiv.className = `status-${
+            data.error || (data.success ? "approved" : "error")
+          }`;
+          resultDiv.textContent = (data.success ? "✅ " : "❌ ") + data.message;
+
+          if (data.success) {
+            setTimeout(() => {
+              redirectHome(
+                "success",
+                `Welcome, ${data.customerName}! Your account is ready.`
+              );
+            }, 3000);
+          } else if (data.error === "duplicate") {
+            setTimeout(() => {
+              redirectHome(
+                "duplicate",
+                `This face is already registered to ${data.customerName}.`
+              );
+            }, 4000);
+          }
+        };
+
+        // --- Initialization logic ---
+        const customerName = localStorage.getItem("customerName");
+        if (!customerName) {
+          welcomeMessage.textContent =
+            "Please start from the registration page.";
+        } else {
+          welcomeMessage.textContent = `Welcome, ${customerName}! Please verify your identity.`;
+        }
+        setupCamera();
+      });
+    </script>
+  </body>
+</html>
